@@ -23,6 +23,7 @@ func nextDateHandler(w http.ResponseWriter, r *http.Request) {
 	} else {
 		t, err := parseDate(nowStr)
 		if err != nil {
+			w.WriteHeader(http.StatusBadRequest)
 			_, _ = w.Write([]byte("bad now\n"))
 			return
 		}
@@ -30,15 +31,18 @@ func nextDateHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if dateStr == "" || repeat == "" {
+		w.WriteHeader(http.StatusBadRequest)
 		_, _ = w.Write([]byte("missing date or repeat\n"))
 		return
 	}
 
 	next, err := NextDate(now, dateStr, repeat)
 	if err != nil {
+		w.WriteHeader(http.StatusBadRequest)
 		_, _ = w.Write([]byte(err.Error() + "\n"))
 		return
 	}
+	w.WriteHeader(http.StatusOK)
 	_, _ = w.Write([]byte(next + "\n"))
 }
 
@@ -51,7 +55,6 @@ func NextDate(now time.Time, startStr string, repeat string) (string, error) {
 	if repeat == "" {
 		return "", errors.New("empty repeat")
 	}
-
 	now = today(now)
 
 	if strings.HasPrefix(repeat, "d") {

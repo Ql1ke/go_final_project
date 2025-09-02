@@ -13,13 +13,13 @@ type TasksResp struct {
 
 func tasksHandler(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodGet {
-		writeJSON(w, map[string]any{"error": "method not allowed"})
+		writeJSON(w, http.StatusMethodNotAllowed, map[string]any{"error": "method not allowed"})
 		return
 	}
 
 	items, err := db.Tasks(50)
 	if err != nil {
-		writeJSON(w, map[string]any{"error": err.Error()})
+		writeJSON(w, http.StatusInternalServerError, map[string]any{"error": err.Error()})
 		return
 	}
 
@@ -34,5 +34,5 @@ func tasksHandler(w http.ResponseWriter, r *http.Request) {
 		})
 	}
 
-	writeJSON(w, TasksResp{Tasks: out})
+	writeJSON(w, http.StatusOK, TasksResp{Tasks: out})
 }
